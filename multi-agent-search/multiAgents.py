@@ -364,8 +364,71 @@ class ExpectimaxAgent(MultiAgentSearchAgent):
         All ghosts should be modeled as choosing uniformly at random from their
         legal moves.
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+
+        def expectimax(state, depth, agentIndex):
+
+            # Stop conditions
+            if state.isWin() or state.isLose() or depth == self.depth:
+                return self.evaluationFunction(state)
+
+            actions = state.getLegalActions(agentIndex)
+
+            if not actions:
+                return self.evaluationFunction(state)
+
+            # Determine the next agent and depth
+            nextAgent = (agentIndex + 1) % state.getNumAgents()
+            nextDepth = depth
+
+            if nextAgent == 0:
+                nextDepth += 1
+
+            # MAX player (Pacman)
+            if agentIndex == 0:
+                bestScore = float("-inf")
+
+                for action in actions:
+                    successor = state.generateSuccessor(agentIndex, action)
+
+                    score = expectimax(successor, nextDepth, nextAgent)
+
+                    bestScore = max(bestScore, score)
+
+                return bestScore
+
+            # Chance node (Ghost)
+            else:
+                totalScore = 0
+
+                for action in actions:
+                    successor = state.generateSuccessor(agentIndex, action)
+
+                    score = expectimax(successor, nextDepth, nextAgent)
+
+                    totalScore += score
+
+                # All ghost actions have equal probability
+                return totalScore / len(actions)
+
+        # Choose the best action for Pacman
+        bestScore = float("-inf")
+        bestAction = Directions.STOP
+
+        nextAgent = 1 % gameState.getNumAgents()
+        nextDepth = 1 if nextAgent == 0 else 0
+
+        for action in gameState.getLegalActions(0):
+            successor = gameState.generateSuccessor(0, action)
+
+            score = expectimax(successor, nextDepth, nextAgent)
+
+            if score > bestScore:
+                bestScore = score
+                bestAction = action
+
+        return bestAction
+
+
 
 def betterEvaluationFunction(currentGameState: GameState):
     """
