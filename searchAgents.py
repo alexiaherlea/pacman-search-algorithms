@@ -509,9 +509,28 @@ def foodHeuristic(state: Tuple[Tuple, List[List]], problem: FoodSearchProblem):
     Subsequent calls to this heuristic can access
     problem.heuristicInfo['wallCount']
     """
+
     position, foodGrid = state
-    "*** YOUR CODE HERE ***"
-    return 0
+    food = foodGrid.asList()
+
+    if not food:
+        return 0
+
+    maxDistance = 0
+
+    for dot in food:
+        pair = tuple(sorted((position, dot)))
+
+        if pair not in problem.heuristicInfo:
+            problem.heuristicInfo[pair] = mazeDistance(
+                position, dot, problem.startingGameState
+            )
+
+        distance = problem.heuristicInfo[pair]
+        maxDistance = max(maxDistance, distance)
+
+    return maxDistance
+
 
 class ClosestDotSearchAgent(SearchAgent):
     "Search for all food using a sequence of searches"
