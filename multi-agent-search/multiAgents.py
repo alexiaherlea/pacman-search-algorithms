@@ -158,6 +158,7 @@ class MultiAgentSearchAgent(Agent):
         self.evaluationFunction = util.lookup(evalFn, globals())
         self.depth = int(depth)
 
+
 class MinimaxAgent(MultiAgentSearchAgent):
     """
     Your minimax agent (question 2)
@@ -186,8 +187,73 @@ class MinimaxAgent(MultiAgentSearchAgent):
         gameState.isLose():
         Returns whether or not the game state is a losing state
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+
+        # Recursive function that evaluates future states
+        def minimax(state, depth, agentIndex):
+
+            # Stop searching at terminal states or maximum depth
+            if state.isWin() or state.isLose() or depth == self.depth:
+                return self.evaluationFunction(state)
+
+            actions = state.getLegalActions(agentIndex)
+
+            if not actions:
+                return self.evaluationFunction(state)
+
+            # Determine which agent moves next
+            nextAgent = (agentIndex + 1) % state.getNumAgents()
+
+            # Increase depth only when all agents have moved
+            nextDepth = depth
+
+            if nextAgent == 0:
+                nextDepth += 1
+
+            # Pacman tries to maximize the score
+            if agentIndex == 0:
+                bestScore = float("-inf")
+
+                for action in actions:
+                    successor = state.generateSuccessor(agentIndex, action)
+
+                    score = minimax(successor, nextDepth, nextAgent)
+
+                    bestScore = max(bestScore, score)
+
+                return bestScore
+
+            # Ghosts try to minimize Pacman's score
+            else:
+                bestScore = float("inf")
+
+                for action in actions:
+                    successor = state.generateSuccessor(agentIndex, action)
+
+                    score = minimax(successor, nextDepth, nextAgent)
+
+                    bestScore = min(bestScore, score)
+
+                return bestScore
+
+        # Choose the best action for Pacman
+        bestScore = float("-inf")
+        bestAction = Directions.STOP
+
+        nextAgent = 1 % gameState.getNumAgents()
+        nextDepth = 1 if nextAgent == 0 else 0
+
+        for action in gameState.getLegalActions(0):
+            successor = gameState.generateSuccessor(0, action)
+
+            score = minimax(successor, nextDepth, nextAgent)
+
+            if score > bestScore:
+                bestScore = score
+                bestAction = action
+
+        return bestAction
+
+
 
 class AlphaBetaAgent(MultiAgentSearchAgent):
     """
