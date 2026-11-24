@@ -171,8 +171,32 @@ def nullHeuristic(state, problem=None):
 
 def aStarSearch(problem: SearchProblem, heuristic=nullHeuristic):
     """Search the node that has the lowest combined cost and heuristic first."""
-    "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+
+    queue = util.PriorityQueue()
+    visited = set()
+
+    start = problem.getStartState()
+    queue.push((start, [], 0), heuristic(start, problem))
+
+    while not queue.isEmpty():
+        state, path, cost = queue.pop()
+
+        if state in visited:
+            continue
+
+        visited.add(state)
+
+        if problem.isGoalState(state):
+            return path
+
+        for nextState, action, stepCost in problem.getSuccessors(state):
+            if nextState not in visited:
+                newCost = cost + stepCost
+                priority = newCost + heuristic(nextState, problem)
+
+                queue.push((nextState, path + [action], newCost), priority)
+
+    return []
 
 
 # Abbreviations
