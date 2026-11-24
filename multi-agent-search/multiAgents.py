@@ -437,8 +437,56 @@ def betterEvaluationFunction(currentGameState: GameState):
 
     DESCRIPTION: <write something here so we know what you did>
     """
-    "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+
+    # Winning and losing states
+    if currentGameState.isWin():
+        return float("inf")
+
+    if currentGameState.isLose():
+        return float("-inf")
+
+    # Get information about the current state
+    position = currentGameState.getPacmanPosition()
+    food = currentGameState.getFood().asList()
+    ghosts = currentGameState.getGhostStates()
+    capsules = currentGameState.getCapsules()
+
+    # Start with the game's score
+    score = currentGameState.getScore()
+
+    # Prefer having less food remaining
+    score -= 4 * len(food)
+
+    # Prefer being close to food
+    if food:
+        closestFood = min(
+            manhattanDistance(position, dot)
+            for dot in food
+        )
+
+        score += 10 / (closestFood + 1)
+
+    # Encourage eating power capsules
+    score -= 15 * len(capsules)
+
+    # Evaluate ghost positions
+    for ghost in ghosts:
+        ghostPosition = ghost.getPosition()
+        distance = manhattanDistance(position, ghostPosition)
+
+        if ghost.scaredTimer > 0:
+            # Reward approaching scared ghosts
+            score += 20 / (distance + 1)
+
+        elif distance <= 1:
+            # Strong penalty near dangerous ghosts
+            score -= 200
+
+        else:
+            score -= 2 / distance
+
+    return score
+
 
 # Abbreviation
 better = betterEvaluationFunction
