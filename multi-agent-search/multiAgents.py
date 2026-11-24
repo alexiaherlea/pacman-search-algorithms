@@ -74,8 +74,59 @@ class ReflexAgent(Agent):
         newGhostStates = successorGameState.getGhostStates()
         newScaredTimes = [ghostState.scaredTimer for ghostState in newGhostStates]
 
-        "*** YOUR CODE HERE ***"
-        return successorGameState.getScore()
+        # Generate the state after Pacman takes this action
+        successor = currentGameState.generatePacmanSuccessor(action)
+
+        # Check if Pacman wins or loses
+        if successor.isWin():
+            return float("inf")
+
+        if successor.isLose():
+            return float("-inf")
+
+        # Get information about the new state
+        position = successor.getPacmanPosition()
+        food = successor.getFood().asList()
+        ghosts = successor.getGhostStates()
+
+        # Start with the game's score
+        score = successor.getScore()
+
+        # Prefer states with less food remaining
+        score -= 4 * len(food)
+
+        # Prefer moving toward the closest food
+        if food:
+            closestFood = min(
+                manhattanDistance(position, dot)
+                for dot in food
+            )
+
+            score += 10 / (closestFood + 1)
+
+        # Avoid dangerous ghosts
+        for ghost in ghosts:
+            ghostPosition = ghost.getPosition()
+            distance = manhattanDistance(position, ghostPosition)
+
+            if ghost.scaredTimer > 0:
+                # Scared ghosts can be eaten
+                score += 5 / (distance + 1)
+
+            elif distance <= 1:
+                # Dangerous ghost very close to Pacman
+                score -= 200
+
+            else:
+                score -= 2 / distance
+
+        # Discourage Pacman from standing still
+        if action == Directions.STOP:
+            score -= 10
+
+        return score
+
+
 
 def scoreEvaluationFunction(currentGameState: GameState):
     """
