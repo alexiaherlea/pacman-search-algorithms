@@ -380,11 +380,44 @@ def cornersHeuristic(state: Any, problem: CornersProblem):
     shortest path from the state to a goal of the problem; i.e.  it should be
     admissible (as well as consistent).
     """
-    corners = problem.corners # These are the corner coordinates
-    walls = problem.walls # These are the walls of the maze, as a Grid (game.py)
+    #corners = problem.corners # These are the corner coordinates
+    #walls = problem.walls # These are the walls of the maze, as a Grid (game.py)
 
-    "*** YOUR CODE HERE ***"
-    return 0 # Default to trivial solution
+    position, visited = state
+
+    remaining = [
+        corner for corner in problem.corners
+        if corner not in visited
+    ]
+
+    if not remaining:
+        return 0
+
+    # Distance from Pacman to the nearest unvisited corner
+    distance = min(
+        util.manhattanDistance(position, corner)
+        for corner in remaining
+    )
+
+    # Connect all remaining corners with a minimum spanning tree
+    connected = [remaining.pop(0)]
+
+    while remaining:
+        best = min(
+            (util.manhattanDistance(a, b), b)
+            for a in connected
+            for b in remaining
+        )
+
+        cost, corner = best
+        distance += cost
+
+        connected.append(corner)
+        remaining.remove(corner)
+
+    return distance
+
+
 
 class AStarCornersAgent(SearchAgent):
     "A SearchAgent for FoodSearchProblem using A* and your foodHeuristic"
