@@ -264,8 +264,93 @@ class AlphaBetaAgent(MultiAgentSearchAgent):
         """
         Returns the minimax action using self.depth and self.evaluationFunction
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+
+        def alphabeta(state, depth, agentIndex, alpha, beta):
+
+            # Stop conditions
+            if state.isWin() or state.isLose() or depth == self.depth:
+                return self.evaluationFunction(state)
+
+            actions = state.getLegalActions(agentIndex)
+
+            if not actions:
+                return self.evaluationFunction(state)
+
+            # Determine the next agent and depth
+            nextAgent = (agentIndex + 1) % state.getNumAgents()
+            nextDepth = depth
+
+            if nextAgent == 0:
+                nextDepth += 1
+
+            # MAX player (Pacman)
+            if agentIndex == 0:
+                bestScore = float("-inf")
+
+                for action in actions:
+                    successor = state.generateSuccessor(agentIndex, action)
+
+                    score = alphabeta(
+                        successor, nextDepth, nextAgent, alpha, beta
+                    )
+
+                    bestScore = max(bestScore, score)
+
+                    # Prune branches that cannot improve the result
+                    if bestScore > beta:
+                        return bestScore
+
+                    alpha = max(alpha, bestScore)
+
+                return bestScore
+
+            # MIN player (Ghost)
+            else:
+                bestScore = float("inf")
+
+                for action in actions:
+                    successor = state.generateSuccessor(agentIndex, action)
+
+                    score = alphabeta(
+                        successor, nextDepth, nextAgent, alpha, beta
+                    )
+
+                    bestScore = min(bestScore, score)
+
+                    # Prune branches that cannot improve the result
+                    if bestScore < alpha:
+                        return bestScore
+
+                    beta = min(beta, bestScore)
+
+                return bestScore
+
+        # Choose the best action at the root
+        alpha = float("-inf")
+        beta = float("inf")
+
+        bestScore = float("-inf")
+        bestAction = Directions.STOP
+
+        nextAgent = 1 % gameState.getNumAgents()
+        nextDepth = 1 if nextAgent == 0 else 0
+
+        for action in gameState.getLegalActions(0):
+            successor = gameState.generateSuccessor(0, action)
+
+            score = alphabeta(
+                successor, nextDepth, nextAgent, alpha, beta
+            )
+
+            if score > bestScore:
+                bestScore = score
+                bestAction = action
+
+            alpha = max(alpha, bestScore)
+
+        return bestAction
+
+
 
 class ExpectimaxAgent(MultiAgentSearchAgent):
     """
